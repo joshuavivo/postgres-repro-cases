@@ -1,0 +1,6 @@
+case: pgqueuer-listener-add-race | pgqueuer: 0.26.3 (pgqueuer==0.26.3)
+pgqueuer 0.26.3, psycopg 3.3.9, Python 3.14.6
+two adds at once: callbacks that heard 'hello': 1 of 2
+add while last callback is removed: skipped, this version has no remove_listener
+REPRODUCED
+exit code: 1
