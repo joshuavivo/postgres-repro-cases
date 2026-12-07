@@ -1,0 +1,7 @@
+case: pgqueuer-lost-health-probe | pgqueuer: 1.0.0 (pgqueuer==1.0.0)
+pgqueuer 1.0.0, psycopg 3.3.9, Python 3.14.6
+NOTIFYs dropped by the proxy: 1
+health probes answered: 0, timed out: 1
+worker, watched for up to 28 s: run() stopped with FailingListenerError
+REPRODUCED
+exit code: 1

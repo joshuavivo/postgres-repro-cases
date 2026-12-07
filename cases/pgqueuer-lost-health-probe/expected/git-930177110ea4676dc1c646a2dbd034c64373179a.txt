@@ -1,0 +1,7 @@
+case: pgqueuer-lost-health-probe | pgqueuer: 2.1.0 (pgqueuer @ git+https://github.com/janbjorge/pgqueuer@930177110ea4676dc1c646a2dbd034c64373179a)
+pgqueuer 2.1.0, psycopg 3.3.9, Python 3.14.6
+NOTIFYs dropped by the proxy: 1
+health probes answered: 2, timed out: 1
+worker, watched for up to 28 s: still running
+not reproduced
+exit code: 0
