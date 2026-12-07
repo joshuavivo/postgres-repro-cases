@@ -1,0 +1,4 @@
+case: unlisten-server-unreachable | postgres.js: 4.1.1 (github:porsager/postgres#cc84db57523b1c4379171009bc77fb436253aed1)
+unlisten() while the server is unreachable: resolved
+not reproduced
+exit code: 0

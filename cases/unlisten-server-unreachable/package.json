@@ -1,0 +1,6 @@
+{
+  "name": "case-unlisten-server-unreachable",
+  "private": true,
+  "type": "module",
+  "description": "Repro for porsager/postgres#1359. run.sh installs the version under test into versions/<version>."
+}

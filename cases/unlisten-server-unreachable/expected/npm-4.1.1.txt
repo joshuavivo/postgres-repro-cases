@@ -1,0 +1,4 @@
+case: unlisten-server-unreachable | postgres.js: 4.1.1 (postgres@4.1.1)
+unlisten() while the server is unreachable: rejected ECONNREFUSED
+REPRODUCED
+exit code: 1
