@@ -1,6 +1,6 @@
 # postgres-repro-cases
 
-Runnable reproductions of behaviour I reported or changed upstream in open-source PostgreSQL client libraries. Each case is one script and one command. You run it against a version before the change and a version after it, and you see the difference yourself. It is for anyone who searched for an error message, wants to know if they hit the same thing, and wants to know which version changed it. Every case links to the upstream pull request. Where that pull request is still open, the case is a proposal, not an accepted bug.
+Runnable reproductions of behaviour I reported or changed upstream in open-source PostgreSQL libraries. Each case is one script and one command. You run it against a version before the change and a version after it, and you see the difference yourself. It is for anyone who searched for an error message, wants to know if they hit the same thing, and wants to know which version changed it. Every case links to the upstream pull request. Where that pull request is still open, the case is a proposal, not an accepted bug.
 
 ## Cases
 
@@ -8,46 +8,53 @@ Runnable reproductions of behaviour I reported or changed upstream in open-sourc
 |---|---|---|---|
 | [`sql.begin()` or `sql.reserve()` waiting for a connection cannot be cancelled](cases/cancel-waiting-begin/) | postgres.js | [#1345](https://github.com/porsager/postgres/pull/1345), issue [#1322](https://github.com/porsager/postgres/issues/1322) | Merged 2026-11-23. Released in 4.2.0, listed under New in its changelog. |
 | [`unlisten()` rejects with `ECONNREFUSED` while the server is unreachable](cases/unlisten-server-unreachable/) | postgres.js | [#1359](https://github.com/porsager/postgres/pull/1359) | Merged 2026-11-29, then rewritten by the maintainer in a follow-up commit. Released in 4.2.0, listed under Fixed in its changelog. |
+| [The listener health check stops after one unanswered probe (`FailingListenerError`)](cases/pgqueuer-lost-health-probe/) | pgqueuer | [#1165](https://github.com/janbjorge/pgqueuer/pull/1165), issue [#1120](https://github.com/janbjorge/pgqueuer/issues/1120) | Merged 2026-11-27. Released in 2.2.0, listed under Changed in its release notes. The issue is labelled `bug`. |
+| [A callback added with `add_listener` while another add or remove is running never receives NOTIFY (`PsycopgDriver`)](cases/pgqueuer-listener-add-race/) | pgqueuer | [#1225](https://github.com/janbjorge/pgqueuer/pull/1225), issue [#1224](https://github.com/janbjorge/pgqueuer/issues/1224) | Merged 2026-11-30. Released in 2.3.0, listed under Highlights in its release notes. |
 
-All the pull requests listed here are mine. #1345 answers issue [#1322](https://github.com/porsager/postgres/issues/1322), which was reported by someone else with their own reproduction and analysis. The postgres.js maintainer merged #1345 and #1359 and rewrote the fix for #1359 himself.
+All the pull requests listed here are mine. #1345 answers issue [#1322](https://github.com/porsager/postgres/issues/1322), which was reported by someone else with their own reproduction and analysis. The postgres.js maintainer merged #1345 and #1359 and rewrote the fix for #1359 himself. I opened issue #1224 myself. Issue #1120 was reported by the pgqueuer maintainer, who merged #1165 and #1225 as I wrote them.
 
 ## How to run
 
 ```sh
 export PGPORT=5432                        # required. Your PostgreSQL's port. No default.
 # optional: PGHOST (127.0.0.1), PGUSER (postgres), PGDATABASE (postgres), PGPASSWORD
-./run.sh <case> <postgres.js version or git ref>
-./run.sh cancel-waiting-begin 4.1.1       # npm version
+./run.sh <case> <library version or git ref>
+./run.sh cancel-waiting-begin 4.1.1       # npm version of postgres.js
 ./run.sh cancel-waiting-begin 18c462947be677b721fdef222479cdef0d7b690d   # a commit of porsager/postgres
+./run.sh pgqueuer-listener-add-race 2.2.0 # PyPI version of pgqueuer
+./run.sh pgqueuer-listener-add-race 98ab15bc46516e9b43cdb4e4bb66667a97c206b1   # a commit of janbjorge/pgqueuer
 ```
 
-`run.sh` installs the version you name into `cases/<case>/versions/<version>/`, so two versions can sit side by side. It prints a result line, `REPRODUCED` or `not reproduced`.
+`run.sh` installs the version you name into `cases/<case>/versions/<version>/`, so two versions can sit side by side. A case with `repro.mjs` runs on Node; a case with `repro.py` runs on Python in a virtualenv of its own, with the driver pinned in the case's `requirements.txt`. It prints a result line, `REPRODUCED` or `not reproduced`.
 
-Exit code: **0 = not reproduced, 1 = reproduced, 2 = it could not run** (bad arguments, install failed, cannot connect to the server, timeout, unexpected error). It refuses to run if `PGPORT` is unset or not a number, so it never lands on a server you did not choose. Use a commit SHA for a git ref, not a branch name: a ref is installed once and not refreshed.
+Exit code: **0 = not reproduced, 1 = reproduced, 2 = it could not run** (bad arguments, install failed, cannot connect to the server, wrong role, no right to create a database, timeout, unexpected error). It refuses to run if `PGPORT` is unset or not a number, so it never lands on a server you did not choose. Use a commit SHA for a git ref, not a branch name: a ref is installed once and not refreshed.
 
 Requirements:
 
-- bash, Node.js and npm, and git for git refs. Tested on Node v26.3.0 only. Windows is not supported.
+- bash, and git for git refs. Windows is not supported.
+- For the postgres.js cases: Node.js and npm. Tested on Node v26.3.0 only.
+- For the pgqueuer cases: `python3` with `venv` and pip. Tested on Python 3.14.6 only; on an older `python3` the runner prints a note that the result is untested. The driver is pinned to the version I tested: `psycopg[binary]==3.3.9`. pgqueuer's other dependencies are not pinned. PyPI versions are installed as wheels only.
 - A PostgreSQL server you can reach. Set `PGPORT`. Tested on PostgreSQL 16 only; other versions are not tested. No Docker setup is included.
 - `PGUSER` defaults to `postgres`. A Homebrew or Postgres.app server usually has no such role: set `PGUSER` to your own user. `PGPASSWORD` is read if your server needs one.
-- Network access to npm, and to GitHub for git refs. Installs run with `--ignore-scripts`.
+- Network access to npm and PyPI, and to GitHub for git refs. npm installs run with `--ignore-scripts`. A pgqueuer git ref is built by pip from source, which runs that repository's build backend.
 
-What a run does to your server: it connects to `PGHOST:PGPORT` as `PGUSER` and the database `PGDATABASE`, and sends only `begin`, `select`, `listen` and `unlisten`. It creates no roles, tables or settings, and never stops or reconfigures the server. The cases that need the server to become unreachable put a pass-through TCP proxy inside the script and close it. Each script has a hard timeout and always exits.
+What a run does to your server: it connects to `PGHOST:PGPORT` as `PGUSER` and the database `PGDATABASE`. The postgres.js cases send only `begin`, `select`, `listen` and `unlisten`. `pgqueuer-listener-add-race` sends `select 1`, `LISTEN`, `UNLISTEN` and `pg_notify()` on channels with a unique name. `pgqueuer-lost-health-probe` is the one case that creates something: it runs `CREATE DATABASE pgq_repro_<random>` (needs the `CREATEDB` right), installs pgqueuer's schema in that database only, and drops the database at the end, also after an error or a timeout. If the process is killed with `kill -9`, or the 120 second backstop fires, the database stays: drop `pgq_repro_*` by hand. Ctrl-C, a plain `kill` and a closed terminal drop it and exit with code 2. No case creates roles or changes settings, and none stops or reconfigures the server. The cases that need a lost message or an unreachable server put a pass-through TCP proxy inside the script; the case page says what the proxy does. Each script has a hard timeout and always exits.
 
 Each case folder has `expected/`, the output captured on 2026-12-07 for each version run.
 
 ## Scope and limits
 
-- Two cases so far, both in postgres.js (npm package `postgres`). No other library yet.
-- Tested on one machine: macOS (arm64), Node v26.3.0, PostgreSQL 16.14.
+- Four cases in two libraries: postgres.js (npm package `postgres`) and pgqueuer (PyPI package `pgqueuer`, used with psycopg). No other library yet.
+- Tested on one machine: macOS (arm64), Node v26.3.0, Python 3.14.6, PostgreSQL 16.14.
 - A result of `0` or `1` means: on this machine, with this server, this script saw or did not see the behaviour on that version. It does not prove the behaviour is absent in your application, and it does not prove a change is complete. Each script checks one scenario.
 - Statuses were read from GitHub on 2026-12-07 and will go stale. The upstream links are the source of truth.
 - This repository's history was assembled on 2026-12-07, the day it was published. The upstream work is dated in the linked pull requests.
-- The git runs install a commit from porsager/postgres. They print the version in that commit's package.json, which can lag the release.
+- The git runs install a commit from porsager/postgres or janbjorge/pgqueuer. They print the version the package reports for that commit, which can lag the release.
+- `pgqueuer-lost-health-probe` forces one lost NOTIFY with a proxy, and `pgqueuer-listener-add-race` starts two calls together; each page says exactly what is forced.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The files here are my own scripts and text. postgres.js is not included; it is installed from npm or GitHub when you run a case, under its own license. The "Why" section of the cancel case follows the code analysis in the issue's report.
+MIT, see [LICENSE](LICENSE). The files here are my own scripts and text. postgres.js is not included; it is installed from npm or GitHub when you run a case, under its own license. The "Why" section of the cancel case follows the code analysis in the issue's report. pgqueuer is installed from PyPI or GitHub when you run a case, under its own license.
 
 ## Credit
 
