@@ -44,7 +44,7 @@ not reproduced
 exit code: 0
 ```
 
-Also run: 3.4.9 does not reproduce it ([`expected/npm-3.4.9.txt`](expected/npm-3.4.9.txt)). 4.0.0 and 4.1.0 reproduce it ([`expected/npm-4.0.0.txt`](expected/npm-4.0.0.txt), [`expected/npm-4.1.0.txt`](expected/npm-4.1.0.txt)). Four git commits are saved as `expected/git-*.txt`: the parent of the pull request (`094fc98`, shows the bug), the pull request as merged (`cc84db5`, does not), the maintainer's follow-up (`7880a63`, does not) and master on 2026-12-07 (`79a3f68`, does not). The git runs report "postgres.js: 4.1.1" for the first three because the package version in the repository had not been bumped yet.
+Also run: 3.4.9 does not reproduce it ([`expected/npm-3.4.9.txt`](expected/npm-3.4.9.txt)). 4.0.0 and 4.1.0 reproduce it ([`expected/npm-4.0.0.txt`](expected/npm-4.0.0.txt), [`expected/npm-4.1.0.txt`](expected/npm-4.1.0.txt)). Four git commits are saved as `expected/git-*.txt`: the parent of the pull request (`094fc98`, reproduces it), the pull request as merged (`cc84db5`, does not), the maintainer's follow-up (`7880a63`, does not) and master on 2026-12-07 (`79a3f68`, does not). The git runs report "postgres.js: 4.1.1" for the first three because the package version in the repository had not been bumped yet.
 
 ## Why
 

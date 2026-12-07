@@ -42,6 +42,7 @@ Each case folder has `expected/`, the output captured on 2026-12-07 for each ver
 - Tested on one machine: macOS (arm64), Node v26.3.0, PostgreSQL 16.14.
 - A result of `0` or `1` means: on this machine, with this server, this script saw or did not see the behaviour on that version. It does not prove the behaviour is absent in your application, and it does not prove a change is complete. Each script checks one scenario.
 - Statuses were read from GitHub on 2026-12-07 and will go stale. The upstream links are the source of truth.
+- This repository's history was assembled on 2026-12-07, the day it was published. The upstream work is dated in the linked pull requests.
 - The git runs install a commit from porsager/postgres. They print the version in that commit's package.json, which can lag the release.
 
 ## License

@@ -41,7 +41,6 @@ if [ ! -d "$work/node_modules/postgres" ]; then
   (cd "$work" && npm install --ignore-scripts --no-audit --no-fund --silent "$spec") >&2 || { echo "install failed: $spec" >&2; exit 2; }
 fi
 cp "$case_dir/repro.mjs" "$work/repro.mjs"
-[ -f "$case_dir/q.sql" ] && cp "$case_dir/q.sql" "$work/q.sql"
 
 installed=$(node -p "require('./$work/node_modules/postgres/package.json').version")
 echo "case: $slug | postgres.js: $installed ($spec)"
