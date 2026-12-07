@@ -1,0 +1,5 @@
+case: cancel-waiting-begin | postgres.js: 4.1.1 (github:porsager/postgres#18c462947be677b721fdef222479cdef0d7b690d)
+begin():   cancel -> rejected 57014; after the connection freed: rejected 57014; callback ran: false
+reserve(): cancel -> rejected 57014; after the connection freed: rejected 57014
+not reproduced
+exit code: 0

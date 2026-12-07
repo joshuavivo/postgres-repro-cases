@@ -1,0 +1,5 @@
+case: cancel-waiting-begin | postgres.js: 4.1.1 (postgres@4.1.1)
+begin():   cancel -> no .cancel() method on the promise; after the connection freed: resolved; callback ran: true
+reserve(): cancel -> no .cancel() method on the promise; after the connection freed: resolved
+REPRODUCED
+exit code: 1

@@ -1,0 +1,6 @@
+{
+  "name": "case-cancel-waiting-begin",
+  "private": true,
+  "type": "module",
+  "description": "Repro for porsager/postgres#1322. run.sh installs the version under test into versions/<version>."
+}
