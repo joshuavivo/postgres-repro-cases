@@ -1,0 +1,6 @@
+{
+  "name": "case-batch-file-nested-or-repeated",
+  "private": true,
+  "type": "module",
+  "description": "Repro for porsager/postgres#1386. run.sh installs the version under test into versions/<version>."
+}
