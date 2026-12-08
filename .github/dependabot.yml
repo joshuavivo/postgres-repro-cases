@@ -1,0 +1,10 @@
+# Weekly update PRs for the Actions the workflow uses. Each one runs the
+# same CI as any other change. The library versions the cases install are named
+# on the command line, and the psycopg pin in each requirements.txt is the
+# version the case was tested with, so this file does not ask for updates to either.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

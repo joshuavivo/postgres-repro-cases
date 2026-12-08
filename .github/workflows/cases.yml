@@ -1,0 +1,82 @@
+name: cases
+
+# Runs every case on Linux against one library version before the upstream
+# change and one after it, and checks run.sh's exit code for each:
+# 1 (reproduced) before, 0 (not reproduced) after.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  case:
+    name: ${{ matrix.case }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: cancel-waiting-begin
+            before: '4.1.1'
+            after: '4.2.0'
+          - case: unlisten-server-unreachable
+            before: '4.1.1'
+            after: '4.2.0'
+          - case: pgqueuer-lost-health-probe
+            before: '2.1.0'
+            after: '2.2.0'
+          - case: pgqueuer-listener-add-race
+            before: '2.2.0'
+            after: '2.3.0'
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:55484:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '55484'
+      PGUSER: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Versions and a syntax check of run.sh
+        run: node --version && python3 --version && bash -n run.sh
+      - name: Before the change (${{ matrix.before }}), expect exit code 1
+        run: |
+          code=0; ./run.sh "$CASE" "$BEFORE" || code=$?
+          echo "exit code: $code"
+          test "$code" -eq 1
+        env:
+          CASE: ${{ matrix.case }}
+          BEFORE: ${{ matrix.before }}
+      - name: After the change (${{ matrix.after }}), expect exit code 0
+        if: ${{ !cancelled() }}
+        run: |
+          code=0; ./run.sh "$CASE" "$AFTER" || code=$?
+          echo "exit code: $code"
+          test "$code" -eq 0
+        env:
+          CASE: ${{ matrix.case }}
+          AFTER: ${{ matrix.after }}

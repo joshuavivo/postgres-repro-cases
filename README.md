@@ -32,8 +32,8 @@ Exit code: **0 = not reproduced, 1 = reproduced, 2 = it could not run** (bad arg
 Requirements:
 
 - bash, and git for git refs. Windows is not supported.
-- For the postgres.js cases: Node.js and npm. Tested on Node v26.3.0 only.
-- For the pgqueuer cases: `python3` with `venv` and pip. Tested on Python 3.14.6 only; on an older `python3` the runner prints a note that the result is untested. The driver is pinned to the version I tested: `psycopg[binary]==3.3.9`. pgqueuer's other dependencies are not pinned. PyPI versions are installed as wheels only.
+- For the postgres.js cases: Node.js and npm. Tested on Node 26 only (v26.3.0 by hand, the current 26 release in CI).
+- For the pgqueuer cases: `python3` with `venv` and pip. Tested on Python 3.14 only (3.14.6 by hand, the current 3.14 release in CI); on an older `python3` the runner prints a note that the result is untested. The driver is pinned to the version I tested: `psycopg[binary]==3.3.9`. pgqueuer's other dependencies are not pinned. PyPI versions are installed as wheels only.
 - A PostgreSQL server you can reach. Set `PGPORT`. Tested on PostgreSQL 16 only; other versions are not tested. No Docker setup is included.
 - `PGUSER` defaults to `postgres`. A Homebrew or Postgres.app server usually has no such role: set `PGUSER` to your own user. `PGPASSWORD` is read if your server needs one.
 - Network access to npm and PyPI, and to GitHub for git refs. npm installs run with `--ignore-scripts`. A pgqueuer git ref is built by pip from source, which runs that repository's build backend.
@@ -45,7 +45,8 @@ Each case folder has `expected/`, the output captured on 2026-12-07 for each ver
 ## Scope and limits
 
 - Four cases in two libraries: postgres.js (npm package `postgres`) and pgqueuer (PyPI package `pgqueuer`, used with psycopg). No other library yet.
-- Tested on one machine: macOS (arm64), Node v26.3.0, Python 3.14.6, PostgreSQL 16.14.
+- Tested by hand on one machine: macOS (arm64), Node v26.3.0, Python 3.14.6, PostgreSQL 16.14. The `expected/` files come from that machine.
+- CI runs each case on Linux (GitHub's `ubuntu-latest`, Node 26, Python 3.14, the `postgres:16` image) on every pull request and every push to `main`; it can also be started by hand. For each case it runs one version before the upstream change and one after it, and fails unless the first exits 1 and the second exits 0. The pairs are in [`.github/workflows/cases.yml`](.github/workflows/cases.yml). It does not run the other versions in `expected/` and it does not run git refs.
 - A result of `0` or `1` means: on this machine, with this server, this script saw or did not see the behaviour on that version. It does not prove the behaviour is absent in your application, and it does not prove a change is complete. Each script checks one scenario.
 - Statuses were read from GitHub on 2026-12-07 and will go stale. The upstream links are the source of truth.
 - This repository's history was assembled on 2026-12-07, the day it was published. The upstream work is dated in the linked pull requests.
