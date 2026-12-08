@@ -1,0 +1,6 @@
+case: batch-file-nested-or-repeated | postgres.js: 4.2.0 (github:porsager/postgres#40c6ddd2b57977effd09bbeed78aea9a9f68700b)
+sql.file in a batch:      threw BATCH_UNSUPPORTED
+batch inside a batch:     threw BATCH_UNSUPPORTED
+same query listed twice:  threw BATCH_EXECUTED
+not reproduced
+exit code: 0
