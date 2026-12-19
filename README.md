@@ -62,6 +62,8 @@ MIT, see [LICENSE](LICENSE). The files here are my own scripts and text. postgre
 
 Architected and directed by Joshua Vivo (Shadow Vivo LLC), built with AI assistance (Claude). The design and the judgment are mine.
 
+If you want your own system checked for this kind of failure, my Postgres and payments reliability review is described at https://shadowvivo.com/reliability-review/.
+
 ## Found something wrong here?
 
 Open an issue at https://github.com/joshuavivo/postgres-repro-cases/issues. Cases are added by the author; corrections are welcome as issues.
