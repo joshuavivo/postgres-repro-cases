@@ -19,6 +19,7 @@ All the pull requests listed here are mine. #1345 answers issue [#1322](https://
 ```sh
 export PGPORT=5432                        # required. Your PostgreSQL's port. No default.
 # optional: PGHOST (127.0.0.1), PGUSER (postgres), PGDATABASE (postgres), PGPASSWORD
+# optional: PYTHON (python3), for the pgqueuer cases
 ./run.sh <case> <library version or git ref>
 ./run.sh cancel-waiting-begin 4.1.1       # npm version of postgres.js
 ./run.sh cancel-waiting-begin 18c462947be677b721fdef222479cdef0d7b690d   # a commit of porsager/postgres
@@ -34,7 +35,7 @@ Requirements:
 
 - bash, and git for git refs. Windows is not supported.
 - For the postgres.js cases: Node.js and npm. Tested on Node 26 only (v26.3.0 by hand, the current 26 release in CI).
-- For the pgqueuer cases: `python3` with `venv` and pip. Tested on Python 3.14 only (3.14.6 by hand, the current 3.14 release in CI); on an older `python3` the runner prints a note that the result is untested. The driver is pinned to the version I tested: `psycopg[binary]==3.3.9`. pgqueuer's other dependencies are not pinned. PyPI versions are installed as wheels only.
+- For the pgqueuer cases: `python3` with `venv` and pip. Tested on Python 3.14 only (3.14.6 by hand, the current 3.14 release in CI); on an older `python3`, such as the one that comes with a Mac, the runner prints a note that the result is untested, and the install may fail. Set `PYTHON=python3.14` to choose another. The driver is pinned to the version I tested: `psycopg[binary]==3.3.9`. pgqueuer's other dependencies are not pinned. PyPI versions are installed as wheels only.
 - A PostgreSQL server you can reach. Set `PGPORT`. Tested on PostgreSQL 16 only; other versions are not tested. No Docker setup is included.
 - `PGUSER` defaults to `postgres`. A Homebrew or Postgres.app server usually has no such role: set `PGUSER` to your own user. `PGPASSWORD` is read if your server needs one.
 - Network access to npm and PyPI, and to GitHub for git refs. npm installs run with `--ignore-scripts`. A pgqueuer git ref is built by pip from source, which runs that repository's build backend.
