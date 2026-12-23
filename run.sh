@@ -42,15 +42,18 @@ if [ "$runtime" = python ]; then
     [[ "$ref" =~ ^[0-9A-Za-z][0-9A-Za-z._/-]*$ ]] || { echo "bad ref: $ref" >&2; exit 2; }
     spec="pgqueuer @ git+https://github.com/janbjorge/pgqueuer@$ref"; dir="git-${ref//\//_}"
   fi
-  command -v python3 >/dev/null || { echo "python3 not found" >&2; exit 2; }
-  if ! python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 14) else 1)'; then
-    echo "note: the Python cases were tested on Python 3.14 only; this python3 is older, so the result is untested." >&2
+  python=${PYTHON:-python3}
+  command -v "$python" >/dev/null || { echo "$python not found" >&2; exit 2; }
+  if ! "$python" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 14) else 1)'; then
+    echo "note: the Python cases were tested on Python 3.14 only; $python is older, so the result is untested and the install may fail. Set PYTHON to a newer one, for example PYTHON=python3.14." >&2
   fi
   work="$case_dir/versions/$dir"
   mkdir -p "$work"
   py="$PWD/$work/venv/bin/python"   # always use "$py" -m pip: a venv script's shebang breaks in a path with a space
-  if [ ! -x "$py" ] || ! "$py" -c 'import pgqueuer' 2>/dev/null; then
-    python3 -m venv "$work/venv" >&2 || { echo "venv creation failed" >&2; exit 2; }
+  # Build it again if an earlier install failed or used a different Python.
+  this='import sys; print(sys.version)'
+  if [ "$("$py" -c "$this" 2>/dev/null)" != "$("$python" -c "$this")" ] || ! "$py" -c 'import pgqueuer' 2>/dev/null; then
+    "$python" -m venv --clear "$work/venv" >&2 || { echo "venv creation failed" >&2; exit 2; }
     "$py" -m pip install --quiet --disable-pip-version-check ${onlybin[@]+"${onlybin[@]}"} "$spec" -r "$case_dir/requirements.txt" >&2 || { echo "install failed: $spec" >&2; exit 2; }
   fi
   installed=$("$py" -c 'from importlib.metadata import version; print(version("pgqueuer"))') || exit 2
