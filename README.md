@@ -1,16 +1,22 @@
 # postgres-repro-cases
 
-**Problems I helped fix in open-source Postgres libraries, each one you can run yourself.**
+**Problems I helped fix in open-source Postgres libraries. Run each one yourself.**
 
-One command shows the problem on the old version. The same command on the new version shows it gone.
+![The same script runs on two versions of postgres.js. On 4.1.1 a waiting job cannot be cancelled. On 4.2.0 it can.](docs/demo.gif)
 
-![The same script runs on postgres.js 4.1.1, where a waiting begin cannot be cancelled, and on 4.2.0, where it can.](docs/demo.gif)
+*Real output of two runs, trimmed and slowed down. Drawings and captions added.*
 
-*Real output of two runs, slowed down, with captions added.*
+| What went wrong | Library | Fixed in |
+|---|---|---|
+| [A waiting job could not be cancelled](cases/cancel-waiting-begin/) | postgres.js | 4.2.0 |
+| [`unlisten()` failed while the server was down](cases/unlisten-server-unreachable/) | postgres.js | 4.2.0 |
+| [A health check gave up after one lost reply](cases/pgqueuer-lost-health-probe/) | pgqueuer | 2.2.0 |
+| [A new listener could miss every message](cases/pgqueuer-listener-add-race/) | pgqueuer | 2.3.0 |
+| [A batch query failed or never finished](cases/batch-file-nested-or-repeated/) | postgres.js | 4.3.0 |
+
+[The full list](#cases) has the pull requests, and says who reported and who fixed what.
 
 ## Try it
-
-You need Node.js, npm and a PostgreSQL server you can test against.
 
 ```sh
 git clone https://github.com/joshuavivo/postgres-repro-cases.git
@@ -21,9 +27,14 @@ export PGUSER=$(whoami)                   # Homebrew or Postgres.app; otherwise 
 ./run.sh cancel-waiting-begin 4.2.0       # after
 ```
 
-What a run does to your server is under [How to run](#how-to-run).
+Needs Node.js, npm and a PostgreSQL server you can test against. [How to run](#how-to-run) says what a run does to your server.
 
-## Cases
+## More detail
+
+Click a line to open it.
+
+<details>
+<summary><a name="cases"></a><b>Cases</b></summary>
 
 | Symptom | Library | Upstream | Status (checked 2026-12-23) |
 |---|---|---|---|
@@ -35,9 +46,7 @@ What a run does to your server is under [How to run](#how-to-run).
 
 All the pull requests listed here are mine. #1345 answers issue [#1322](https://github.com/porsager/postgres/issues/1322), which was reported by someone else with their own reproduction and analysis. The postgres.js maintainer merged #1345, #1359 and #1386 and rewrote the fix for #1359 himself. I opened issue #1224 myself. Issue #1120 was reported by the pgqueuer maintainer, who merged #1165 and #1225 as I wrote them.
 
-## More detail
-
-Click a line to open it.
+</details>
 
 <details>
 <summary><a name="background"></a><b>Background</b></summary>
