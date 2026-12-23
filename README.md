@@ -1,10 +1,31 @@
 # postgres-repro-cases
 
-Runnable reproductions of behaviour I reported or changed upstream in open-source PostgreSQL libraries. Each case is one script and one command. You run it against a version before the change and a version after it, and you see the difference yourself. It is for anyone who searched for an error message, wants to know if they hit the same thing, and wants to know which version changed it. Every case links to the upstream pull request. Where that pull request is still open, the case is a proposal, not an accepted bug.
+**Problems I helped fix in open-source Postgres libraries, each one you can run yourself.**
+
+One command shows the problem on the old version. The same command on the new version shows it gone.
+
+![The same script runs on postgres.js 4.1.1, where a waiting begin cannot be cancelled, and on 4.2.0, where it can.](docs/demo.gif)
+
+*Real output of two runs, slowed down, with captions added.*
+
+## Try it
+
+You need Node.js, npm and a PostgreSQL server you can test against.
+
+```sh
+git clone https://github.com/joshuavivo/postgres-repro-cases.git
+cd postgres-repro-cases
+export PGPORT=5432                        # your server's port
+export PGUSER=$(whoami)                   # Homebrew or Postgres.app; otherwise leave this out
+./run.sh cancel-waiting-begin 4.1.1       # before
+./run.sh cancel-waiting-begin 4.2.0       # after
+```
+
+What a run does to your server is under [How to run](#how-to-run).
 
 ## Cases
 
-| Symptom | Library | Upstream | Status (checked 2026-12-07) |
+| Symptom | Library | Upstream | Status (checked 2026-12-23) |
 |---|---|---|---|
 | [`sql.begin()` or `sql.reserve()` waiting for a connection cannot be cancelled](cases/cancel-waiting-begin/) | postgres.js | [#1345](https://github.com/porsager/postgres/pull/1345), issue [#1322](https://github.com/porsager/postgres/issues/1322) | Merged 2026-11-23. Released in 4.2.0, listed under New in its changelog. |
 | [`unlisten()` rejects with `ECONNREFUSED` while the server is unreachable](cases/unlisten-server-unreachable/) | postgres.js | [#1359](https://github.com/porsager/postgres/pull/1359) | Merged 2026-11-29, then rewritten by the maintainer in a follow-up commit. Released in 4.2.0, listed under Fixed in its changelog. |
@@ -14,7 +35,19 @@ Runnable reproductions of behaviour I reported or changed upstream in open-sourc
 
 All the pull requests listed here are mine. #1345 answers issue [#1322](https://github.com/porsager/postgres/issues/1322), which was reported by someone else with their own reproduction and analysis. The postgres.js maintainer merged #1345, #1359 and #1386 and rewrote the fix for #1359 himself. I opened issue #1224 myself. Issue #1120 was reported by the pgqueuer maintainer, who merged #1165 and #1225 as I wrote them.
 
-## How to run
+## More detail
+
+Click a line to open it.
+
+<details>
+<summary><a name="background"></a><b>Background</b></summary>
+
+Runnable reproductions of behaviour I reported or changed upstream in open-source PostgreSQL libraries. Each case is one script and one command. You run it against a version before the change and a version after it, and you see the difference yourself. It is for anyone who searched for an error message, wants to know if they hit the same thing, and wants to know which version changed it. Every case links to the upstream pull request. Where that pull request is still open, the case is a proposal, not an accepted bug.
+
+</details>
+
+<details>
+<summary><a name="how-to-run"></a><b>How to run</b></summary>
 
 ```sh
 export PGPORT=5432                        # required. Your PostgreSQL's port. No default.
@@ -44,27 +77,38 @@ What a run does to your server: it connects to `PGHOST:PGPORT` as `PGUSER` and t
 
 Each case folder has `expected/`, the output captured for each version run: on 2026-12-07, and on 2026-12-08 for `batch-file-nested-or-repeated`.
 
-## Scope and limits
+</details>
+
+<details>
+<summary><a name="scope-and-limits"></a><b>Scope and limits</b></summary>
 
 - Five cases in two libraries: postgres.js (npm package `postgres`) and pgqueuer (PyPI package `pgqueuer`, used with psycopg). No other library yet.
 - Tested by hand on one machine: macOS (arm64), Node v26.3.0, Python 3.14.6, PostgreSQL 16.14. The `expected/` files come from that machine.
 - CI runs each case on Linux (GitHub's `ubuntu-latest`, Node 26, Python 3.14, the `postgres:16` image) on every pull request and every push to `main`; it can also be started by hand. For each case it runs one version before the upstream change and one after it, and fails unless the first exits 1 and the second exits 0. The pairs are in [`.github/workflows/cases.yml`](.github/workflows/cases.yml). It does not run the other versions in `expected/` and it does not run git refs.
 - A result of `0` or `1` means: on this machine, with this server, this script saw or did not see the behaviour on that version. It does not prove the behaviour is absent in your application, and it does not prove a change is complete. Each script checks one scenario, except `batch-file-nested-or-repeated`, which checks three inputs to `sql.batch` and reports reproduced if any of them shows the old behaviour.
-- Statuses were read from GitHub on 2026-12-07 (2026-12-08 for #1386) and will go stale. The upstream links are the source of truth.
+- Statuses were read from GitHub on 2026-12-23 and will go stale. The upstream links are the source of truth.
 - This repository's history was assembled on 2026-12-07, the day it was published. The upstream work is dated in the linked pull requests.
 - The git runs install a commit from porsager/postgres or janbjorge/pgqueuer. They print the version the package reports for that commit, which can lag the release.
 - `pgqueuer-lost-health-probe` forces one lost NOTIFY with a proxy, and `pgqueuer-listener-add-race` starts two calls together; each page says exactly what is forced.
 
-## License
+</details>
+
+<details>
+<summary><a name="license"></a><b>License</b></summary>
 
 MIT, see [LICENSE](LICENSE). The files here are my own scripts and text. postgres.js is not included; it is installed from npm or GitHub when you run a case, under its own license. The "Why" section of the cancel case follows the code analysis in the issue's report. pgqueuer is installed from PyPI or GitHub when you run a case, under its own license.
+
+</details>
+
+<details>
+<summary><a name="found-something-wrong-here"></a><b>Found something wrong here?</b></summary>
+
+Open an issue at https://github.com/joshuavivo/postgres-repro-cases/issues. Cases are added by the author; corrections are welcome as issues.
+
+</details>
 
 ## Credit
 
 Architected and directed by Joshua Vivo (Shadow Vivo LLC), built with AI assistance (Claude). The design and the judgment are mine.
 
 If you want your own system checked for this kind of failure, my Postgres and payments reliability review is described at https://shadowvivo.com/reliability-review/.
-
-## Found something wrong here?
-
-Open an issue at https://github.com/joshuavivo/postgres-repro-cases/issues. Cases are added by the author; corrections are welcome as issues.
